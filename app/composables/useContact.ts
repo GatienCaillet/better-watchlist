@@ -101,6 +101,41 @@ export const useContacts = () => {
     return data || []
   }
 
+  // Recherche de membres triés par popularité (nombre d'abonnés), pour la recherche globale
+  const searchPopularProfiles = async (query: string, limit = 20) => {
+    const q = query.trim()
+    if (!q || !userId.value) return []
+
+    const safe = q.replace(/[%_]/g, '\\$&')
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('id, username, avatar_url, bio, is_professional, followers:follows!follows_following_id_fkey(count)')
+      .ilike('username', `%${safe}%`)
+      .neq('id', userId.value)
+      .limit(50)
+
+    if (error) {
+      console.error('Erreur recherche membres :', error)
+      return []
+    }
+
+    // Tri par nombre d'abonnés décroissant, puis profils Pro, puis correspondance exacte en tête
+    const lowerQ = q.toLowerCase()
+    return (data || [])
+      .map((p: any) => ({
+        ...p,
+        followersCount: p.followers?.[0]?.count ?? 0
+      }))
+      .sort((a: any, b: any) => {
+        const aStarts = Number(a.username.toLowerCase().startsWith(lowerQ))
+        const bStarts = Number(b.username.toLowerCase().startsWith(lowerQ))
+        if (bStarts !== aStarts) return bStarts - aStarts
+        if (b.followersCount !== a.followersCount) return b.followersCount - a.followersCount
+        return Number(b.is_professional) - Number(a.is_professional)
+      })
+      .slice(0, limit)
+  }
+
   return {
     following,
     followers,
@@ -111,6 +146,7 @@ export const useContacts = () => {
     isFollowing,
     isFollower,
     toggleFollow,
-    searchProfiles
+    searchProfiles,
+    searchPopularProfiles
   }
 }
