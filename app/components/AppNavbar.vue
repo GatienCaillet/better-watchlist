@@ -150,7 +150,8 @@ const links = computed(() => [
   { to: '/', label: 'nav.films' },
   ...(user.value ? [
     { to: '/watchlist', label: 'watchlist' },
-    { to: '/contacts', label: 'nav.contacts' }
+    { to: '/contacts', label: 'nav.contacts' },
+    { to: '/messages', label: 'nav.messages' }
   ] : [])
 ])
 
