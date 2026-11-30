@@ -8,7 +8,7 @@ export default defineI18nConfig(() => ({
       home: { title: 'Find what to watch tonight.', tagline: 'Search a movie, see where it is streaming, and soon share your reviews with your friends.', trending: 'Trending this week', trendingError: 'Trending movies are unavailable right now.' },
       filters: { decade: 'Decade', decadeValue: "{decade}s", decadeLabel: 'Filter by decade', genre: 'Genre', genreLabel: 'Filter by genre', service: 'Service', serviceLabel: 'Filter by streaming service', sortLabel: 'Sort films', sortPopularity: 'Sort by Film popularity', sortRating: 'Sort by Rating', sortRecent: 'Sort by Release date', sortAdded: 'Sort by When added', sortTitle: 'Sort by Title', sortYear: 'Sort by Release year', noMatch: 'No film matches these filters.', reset: 'Reset filters', loadError: 'Films are unavailable right now. Please try again later.' },
       nav: { label: 'Main navigation', films: 'Films', contacts: 'Contacts', searchPlaceholder: 'Search for a movie...', language: 'Change language', account: 'My account', signedInAs: 'Signed in as', logout: 'Log out', settings: 'Settings', watchlist: 'My watchlist' },
-      contacts: { title: 'Contacts', subtitle: 'Your cinema network and subscriptions.', searchPlaceholder: 'Search a member...', searchResults: 'Members found', noUserFound: 'No member matches this username.', followsYou: 'Follows you', message: 'Message', follow: 'Follow', followingState: 'Following', tabs: { mutual: 'Mutual', following: 'Following', followers: 'Followers' }, empty: { mutual: { title: 'No mutual contacts yet', text: 'Follow members who follow you back to see them here.' }, following: { title: 'Not following anyone yet', text: 'Use the search bar above to find other movie lovers.' }, followers: { title: 'No followers yet', text: 'Share your reviews and watchlist to grow your network.' } } },
+      contacts: { title: 'Contacts', subtitle: 'Your cinema network and subscriptions.', searchPlaceholder: 'Search a member...', searchResults: 'Members found', noUserFound: 'No member matches this username.', followsYou: 'Follows you', message: 'Message', follow: 'Follow', followingState: 'Following', sortPopular: 'Most followers', sortAlpha: 'Username (A–Z)', tabs: { mutual: 'Mutual', following: 'Following', followers: 'Followers' }, empty: { mutual: { title: 'No mutual contacts yet', text: 'Follow members who follow you back to see them here.' }, following: { title: 'Not following anyone yet', text: 'Use the search bar above to find other movie lovers.' }, followers: { title: 'No followers yet', text: 'Share your reviews and watchlist to grow your network.' } } },
       watchlist: 'Watchlist',
       rate: 'Rate / Log',
       addToWatchlist: 'Add to watchlist',
@@ -28,7 +28,8 @@ export default defineI18nConfig(() => ({
         loading: 'Searching...',
         resultsFor: 'Results for “{query}”',
         prompt: 'Click the magnifying glass in the menu and type a movie title.',
-        noResults: 'No movie found. Check the spelling or try the original title.'
+        noResults: 'No movie found. Check the spelling or try the original title.',
+        members: 'Members', seeMore: 'See more'
       }
     },
     fr: {
@@ -38,7 +39,7 @@ export default defineI18nConfig(() => ({
       home: { title: 'Trouve quoi regarder ce soir.', tagline: 'Cherche un film, regarde où il est disponible en streaming, et bientôt partage tes critiques avec tes amis.', trending: 'Tendances de la semaine', trendingError: 'Les tendances sont indisponibles pour le moment.' },
       filters: { decade: 'Décennie', decadeValue: "Années {decade}", decadeLabel: 'Filtrer par décennie', genre: 'Genre', genreLabel: 'Filtrer par genre', service: 'Service', serviceLabel: 'Filtrer par plateforme de streaming', sortLabel: 'Trier les films', sortPopularity: 'Trier par popularité', sortRating: 'Trier par note', sortRecent: 'Trier par date de sortie', sortAdded: "Trier par date d'ajout", sortTitle: 'Trier par titre', sortYear: 'Trier par année de sortie', noMatch: 'Aucun film ne correspond à ces filtres.', reset: 'Réinitialiser les filtres', loadError: 'Les films sont indisponibles pour le moment. Réessaie plus tard.' },
       nav: { label: 'Navigation principale', films: 'Films', contacts: 'Contacts', searchPlaceholder: 'Rechercher un film...', language: 'Changer de langue', account: 'Mon compte', signedInAs: 'Connecté en tant que', logout: 'Se déconnecter', settings: 'Paramètres', watchlist: 'Ma watchlist' },
-      contacts: { title: 'Contacts', subtitle: 'Ton réseau cinéphile et tes abonnements.', searchPlaceholder: 'Rechercher un membre...', searchResults: 'Membres trouvés', noUserFound: 'Aucun membre ne correspond à ce pseudo.', followsYou: 'Te suit', message: 'Message', follow: 'Suivre', followingState: 'Suivi', tabs: { mutual: 'Mutuels', following: 'Abonnements', followers: 'Abonnés' }, empty: { mutual: { title: 'Aucun contact mutuel', text: 'Suis des membres qui te suivent en retour pour les retrouver ici.' }, following: { title: 'Aucun abonnement pour le moment', text: 'Utilise la recherche ci-dessus pour trouver d’autres passionnés.' }, followers: { title: 'Aucun abonné pour le moment', text: 'Partage tes critiques et ta watchlist pour développer ton réseau.' } } },
+      contacts: { title: 'Contacts', subtitle: 'Ton réseau cinéphile et tes abonnements.', searchPlaceholder: 'Rechercher un membre...', searchResults: 'Membres trouvés', noUserFound: 'Aucun membre ne correspond à ce pseudo.', followsYou: 'Te suit', message: 'Message', follow: 'Suivre', followingState: 'Suivi', sortPopular: 'Plus suivis', sortAlpha: 'Pseudo (A–Z)', tabs: { mutual: 'Mutuels', following: 'Abonnements', followers: 'Abonnés' }, empty: { mutual: { title: 'Aucun contact mutuel', text: 'Suis des membres qui te suivent en retour pour les retrouver ici.' }, following: { title: 'Aucun abonnement pour le moment', text: 'Utilise la recherche ci-dessus pour trouver d’autres passionnés.' }, followers: { title: 'Aucun abonné pour le moment', text: 'Partage tes critiques et ta watchlist pour développer ton réseau.' } } },
       watchlist: 'Watchlist',
       rate: 'Noter / Logger',
       addToWatchlist: 'Ajouter à ma watchlist',
@@ -58,7 +59,8 @@ export default defineI18nConfig(() => ({
         loading: 'Recherche en cours...',
         resultsFor: 'Résultats pour « {query} »',
         prompt: "Clique sur la loupe du menu et tape le titre d'un film.",
-        noResults: "Aucun film trouvé. Vérifie l'orthographe ou essaie le titre original."
+        noResults: "Aucun film trouvé. Vérifie l'orthographe ou essaie le titre original.",
+        members: 'Membres', seeMore: 'Voir plus'
       }
     },
     es: {
@@ -68,7 +70,7 @@ export default defineI18nConfig(() => ({
       home: { title: 'Encuentra qué ver esta noche.', tagline: 'Busca una película, mira dónde está en streaming y pronto comparte tus reseñas con tus amigos.', trending: 'Tendencias de la semana', trendingError: 'Las tendencias no están disponibles por ahora.' },
       filters: { decade: 'Década', decadeValue: "Años {decade}", decadeLabel: 'Filtrar por década', genre: 'Género', genreLabel: 'Filtrar por género', service: 'Servicio', serviceLabel: 'Filtrar por plataforma de streaming', sortLabel: 'Ordenar películas', sortPopularity: 'Ordenar por popularidad', sortRating: 'Ordenar por nota', sortRecent: 'Ordenar por fecha de estreno', sortAdded: 'Ordenar por fecha de añadido', sortTitle: 'Ordenar por título', sortYear: 'Ordenar por año de estreno', noMatch: 'Ninguna película coincide con estos filtros.', reset: 'Restablecer filtros', loadError: 'Las películas no están disponibles por ahora. Inténtalo más tarde.' },
       nav: { label: 'Navegación principal', films: 'Películas', contacts: 'Contactos', searchPlaceholder: 'Busca una película...', language: 'Cambiar idioma', account: 'Mi cuenta', signedInAs: 'Sesión iniciada como', logout: 'Cerrar sesión', settings: 'Ajustes', watchlist: 'Mi lista' },
-      contacts: { title: 'Contactos', subtitle: 'Tu red cinéfila y tus suscripciones.', searchPlaceholder: 'Buscar un miembro...', searchResults: 'Miembros encontrados', noUserFound: 'Ningún miembro coincide con este usuario.', followsYou: 'Te sigue', message: 'Mensaje', follow: 'Seguir', followingState: 'Siguiendo', tabs: { mutual: 'Mutuos', following: 'Siguiendo', followers: 'Seguidores' }, empty: { mutual: { title: 'Aún no hay contactos mutuos', text: 'Sigue a miembros que te sigan de vuelta para verlos aquí.' }, following: { title: 'Aún no sigues a nadie', text: 'Usa el buscador de arriba para encontrar otros cinéfilos.' }, followers: { title: 'Aún no tienes seguidores', text: 'Comparte tus reseñas y tu lista para hacer crecer tu red.' } } },
+      contacts: { title: 'Contactos', subtitle: 'Tu red cinéfila y tus suscripciones.', searchPlaceholder: 'Buscar un miembro...', searchResults: 'Miembros encontrados', noUserFound: 'Ningún miembro coincide con este usuario.', followsYou: 'Te sigue', message: 'Mensaje', follow: 'Seguir', followingState: 'Siguiendo', sortPopular: 'Más seguidos', sortAlpha: 'Usuario (A–Z)', tabs: { mutual: 'Mutuos', following: 'Siguiendo', followers: 'Seguidores' }, empty: { mutual: { title: 'Aún no hay contactos mutuos', text: 'Sigue a miembros que te sigan de vuelta para verlos aquí.' }, following: { title: 'Aún no sigues a nadie', text: 'Usa el buscador de arriba para encontrar otros cinéfilos.' }, followers: { title: 'Aún no tienes seguidores', text: 'Comparte tus reseñas y tu lista para hacer crecer tu red.' } } },
       watchlist: 'Lista de seguimiento',
       rate: 'Calificar / Registrar',
       addToWatchlist: 'Añadir a mi lista',
@@ -88,7 +90,8 @@ export default defineI18nConfig(() => ({
         loading: 'Buscando...',
         resultsFor: 'Resultados para «{query}»',
         prompt: 'Haz clic en la lupa del menú y escribe el título de una película.',
-        noResults: 'No se encontró ninguna película. Revisa la ortografía o prueba el título original.'
+        noResults: 'No se encontró ninguna película. Revisa la ortografía o prueba el título original.',
+        members: 'Miembros', seeMore: 'Ver más'
       }
     }
   }
