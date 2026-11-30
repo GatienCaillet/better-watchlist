@@ -22,28 +22,7 @@
           <input id="event-location" v-model.trim="location" type="text" class="form-control" />
         </div>
         <div class="col-12">
-          <label for="event-movie-search" class="form-label">{{ $t('events.movie') }}</label>
-          <div class="d-flex flex-column flex-sm-row gap-2">
-            <input id="event-movie-search" v-model.trim="query" type="search" class="form-control" @keydown.enter.prevent="findMovies" />
-            <button type="button" class="btn btn-outline-primary" :disabled="searching || !query" @click="findMovies">
-              {{ $t('search.button') }}
-            </button>
-          </div>
-          <p v-if="searching" class="small text-muted mt-2 mb-0" role="status">{{ $t('events.searching') }}</p>
-          <p v-else-if="searchMessage" class="small mt-2 mb-0" role="status">{{ $t(searchMessage) }}</p>
-          <ul v-else-if="movies.length" class="list-group mt-2">
-            <li v-for="movie in movies" :key="movie.id" class="list-group-item p-0">
-              <button type="button" class="list-group-item-action border-0 bg-transparent text-start py-2 px-3" @click="selectMovie(movie)">
-                {{ movie.title }} <span v-if="movie.year" class="text-muted">({{ movie.year }})</span>
-              </button>
-            </li>
-          </ul>
-          <div v-if="selectedMovie" class="d-flex align-items-center gap-2 mt-2">
-            <span class="text-break">{{ selectedMovie.title }}</span>
-            <button type="button" class="btn btn-sm btn-outline-secondary" @click="selectedMovie = null">
-              {{ $t('events.removeMovie') }}
-            </button>
-          </div>
+          <MoviePicker v-model="selectedMovie" :label="$t('events.movie')" />
         </div>
       </div>
       <slot />
@@ -57,18 +36,19 @@
 
 <script setup lang="ts">
 import type { EventDetail, EventFields, EventType } from '~/composables/useEvents'
+import type { MovieChoice } from '~/types/movie-selection'
 
-type MovieChoice = { id: number; title: string; year?: string }
-type MovieSearchResponse = {
-  results: { id: number; title: string; release_date?: string }[]
-}
-
-const props = withDefaults(defineProps<{ initial?: EventDetail; saving: boolean; canSave?: boolean }>(), {
+const props = withDefaults(defineProps<{
+  initial?: EventDetail
+  fromWatchlist?: MovieChoice | null
+  saving: boolean
+  canSave?: boolean
+}>(), {
   canSave: true
 })
 const emit = defineEmits<{ save: [fields: EventFields] }>()
 const { locale } = useI18n()
-const { searchMovies, getMovieDetails } = useMovies()
+const { getMovieDetails } = useMovies()
 
 const title = ref(props.initial?.title ?? '')
 const eventType = ref<EventType>(props.initial?.event_type ?? 'CINEMA')
@@ -82,41 +62,9 @@ const date = ref(originalDate)
 const selectedMovie = ref<MovieChoice | null>(props.initial?.movie_id && props.initial.movie ? {
   id: props.initial.movie_id,
   title: movieTitle(props.initial.movie, locale.value)
-} : null)
-const query = ref('')
-const movies = ref<MovieChoice[]>([])
-const searching = ref(false)
-const searchMessage = ref('')
+} : (props.fromWatchlist ?? null))
 const preparingMovie = ref(false)
 const validationError = ref('')
-
-const findMovies = async () => {
-  if (!query.value || searching.value || props.saving || preparingMovie.value) return
-
-  const search = query.value
-  searching.value = true
-  searchMessage.value = ''
-  movies.value = []
-  const result = await searchMovies(search) as MovieSearchResponse | null
-  searching.value = false
-  if (query.value !== search) return
-  if (!result) {
-    searchMessage.value = 'events.searchError'
-    return
-  }
-  movies.value = result.results.slice(0, 8).map(movie => ({
-    id: movie.id,
-    title: movie.title,
-    year: movie.release_date?.slice(0, 4)
-  }))
-  if (!movies.value.length) searchMessage.value = 'events.noMovies'
-}
-
-const selectMovie = (movie: MovieChoice) => {
-  selectedMovie.value = movie
-  query.value = ''
-  movies.value = []
-}
 
 const submit = async () => {
   if (props.saving || preparingMovie.value || !props.canSave || !title.value || !date.value) return
@@ -128,7 +76,7 @@ const submit = async () => {
     return
   }
   const movieId = selectedMovie.value?.id ?? null
-  if (movieId && movieId !== props.initial?.movie_id) {
+  if (movieId && movieId !== props.initial?.movie_id && movieId !== props.fromWatchlist?.id) {
     preparingMovie.value = true
     const movie = await getMovieDetails(movieId)
     preparingMovie.value = false

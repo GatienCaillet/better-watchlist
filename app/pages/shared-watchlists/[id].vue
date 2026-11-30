@@ -34,26 +34,13 @@
 
       <section class="mb-4" aria-labelledby="watchlist-members">
         <h2 id="watchlist-members" class="h4">{{ $t('sharedWatchlists.members') }}</h2>
-        <form v-if="isOwner" class="mb-3" @submit.prevent="addMember">
-          <label for="member-username" class="form-label">{{ $t('sharedWatchlists.memberUsername') }}</label>
-          <div class="d-flex flex-column flex-sm-row gap-2">
-            <input
-              id="member-username"
-              v-model.trim="username"
-              type="text"
-              class="form-control"
-              autocomplete="off"
-              autocapitalize="off"
-              spellcheck="false"
-              minlength="3"
-              maxlength="30"
-              required
-              :disabled="saving"
-            />
-            <button type="submit" class="btn btn-outline-primary text-nowrap" :disabled="saving || !username">
-              {{ $t('sharedWatchlists.addMember') }}
+        <form v-if="isOwner" class="mb-3" @submit.prevent="addMembers">
+          <fieldset :disabled="saving">
+            <ProfilePicker v-model="selectedMembers" :excluded-ids="existingMemberIds" />
+            <button type="submit" class="btn btn-outline-primary mt-2" :disabled="!selectedMembers.length">
+              {{ $t('sharedWatchlists.addMembers') }}
             </button>
-          </div>
+          </fieldset>
         </form>
         <ul class="list-group">
           <li
@@ -82,17 +69,33 @@
       </section>
 
       <section aria-labelledby="watchlist-movies">
-        <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between mb-3">
-          <h2 id="watchlist-movies" class="h4 mb-0">{{ $t('nav.films') }}</h2>
-          <NuxtLinkLocale to="/search" class="btn btn-outline-primary">
-            {{ $t('sharedWatchlists.findMovies') }}
-          </NuxtLinkLocale>
+        <h2 id="watchlist-movies" class="h4 mb-3">{{ $t('nav.films') }}</h2>
+        <form class="card card-body mb-3" @submit.prevent="addMovie">
+          <fieldset :disabled="saving">
+            <MoviePicker v-model="selectedMovie" :label="$t('sharedWatchlists.findMovies')" :excluded-ids="existingMovieIds" />
+            <button type="submit" class="btn btn-outline-primary mt-2" :disabled="!selectedMovie">
+              {{ $t('sharedWatchlists.addMovieHere') }}
+            </button>
+            <p v-if="movieAdded" class="text-success mb-0 mt-2" role="status">{{ $t('sharedWatchlists.movieAddedHere') }}</p>
+            <p v-if="movieAddError" class="text-danger mb-0 mt-2" role="alert">{{ $t(movieAddError) }}</p>
+          </fieldset>
+        </form>
+        <div v-if="watchlist.shared_watchlist_movies.length" class="d-flex align-items-center flex-wrap gap-2 mb-3">
+          <label for="watchlist-movie-filter" class="form-label mb-0">{{ $t('sharedWatchlists.filterMovies') }}</label>
+          <select id="watchlist-movie-filter" v-model="movieFilter" class="form-select w-auto">
+            <option value="all">{{ $t('sharedWatchlists.allMovies') }}</option>
+            <option value="unwatched">{{ $t('sharedWatchlists.unwatchedMovies') }}</option>
+            <option value="watched">{{ $t('sharedWatchlists.watched') }}</option>
+          </select>
         </div>
         <p v-if="!watchlist.shared_watchlist_movies.length" class="empty-state text-muted text-center p-4">
           {{ $t('sharedWatchlists.noMovies') }}
         </p>
+        <p v-else-if="!visibleMovies.length" class="empty-state text-muted text-center p-4">
+          {{ $t('sharedWatchlists.noFilteredMovies') }}
+        </p>
         <ul v-else class="poster-grid">
-          <li v-for="entry in watchlist.shared_watchlist_movies" :key="entry.movie_id">
+          <li v-for="entry in visibleMovies" :key="entry.movie_id">
             <MovieCard :movie="cardMovie(entry)" />
             <div class="form-check mt-2">
               <input
@@ -108,16 +111,26 @@
                 <span class="visually-hidden"> ({{ cardMovie(entry).title }})</span>
               </label>
             </div>
-            <button
-              v-if="isOwner || entry.added_by === userId"
-              type="button"
-              class="btn btn-sm btn-outline-danger mt-2"
-              :aria-label="$t('sharedWatchlists.removeMovieNamed', { name: cardMovie(entry).title })"
-              :disabled="saving"
-              @click="removeMovie(entry)"
-            >
-              {{ $t('sharedWatchlists.remove') }}
-            </button>
+            <div class="d-flex flex-wrap gap-2 mt-2">
+              <NuxtLinkLocale
+                v-if="userId"
+                :to="{ path: '/events/new', query: { watchlist: watchlistId, movie: String(entry.movie_id) } }"
+                class="btn btn-sm btn-outline-primary"
+                :aria-label="$t('sharedWatchlists.planScreeningNamed', { name: cardMovie(entry).title })"
+              >
+                {{ $t('sharedWatchlists.planScreening') }}
+              </NuxtLinkLocale>
+              <button
+                v-if="isOwner || entry.added_by === userId"
+                type="button"
+                class="btn btn-sm btn-outline-danger"
+                :aria-label="$t('sharedWatchlists.removeMovieNamed', { name: cardMovie(entry).title })"
+                :disabled="saving"
+                @click="removeMovie(entry)"
+              >
+                {{ $t('sharedWatchlists.remove') }}
+              </button>
+            </div>
           </li>
         </ul>
       </section>
@@ -126,6 +139,10 @@
 </template>
 
 <script setup lang="ts">
+import { useSharedWatchlists } from '~/composables/useSharedWatchlists'
+import type { MovieChoice } from '~/types/movie-selection'
+import type { SelectableProfile } from '~/types/profile'
+
 type WatchlistMember = {
   user_id: string
   profile: { username: string }
@@ -156,6 +173,8 @@ const supabase = useSupabaseClient()
 const { t, locale } = useI18n()
 const { userId } = useCurrentUser()
 const localePath = useLocalePath()
+const { getMovieDetails } = useMovies()
+const { addMovieToWatchlist } = useSharedWatchlists()
 const watchlistId = String(useRoute().params.id)
 const watchlist = ref<Watchlist | null>(null)
 const isOwner = computed(() => !!watchlist.value && watchlist.value.created_by === userId.value)
@@ -164,7 +183,19 @@ const loadError = ref(false)
 const saving = ref(false)
 const actionError = ref('')
 const title = ref('')
-const username = ref('')
+const selectedMembers = ref<SelectableProfile[]>([])
+const selectedMovie = ref<MovieChoice | null>(null)
+const movieAdded = ref(false)
+const movieAddError = ref('')
+const movieFilter = ref<'all' | 'watched' | 'unwatched'>('all')
+const existingMemberIds = computed(() => [
+  ...(userId.value ? [userId.value] : []),
+  ...(watchlist.value?.shared_watchlist_members.map(member => member.user_id) ?? [])
+])
+const existingMovieIds = computed(() => watchlist.value?.shared_watchlist_movies.map(entry => entry.movie_id) ?? [])
+const visibleMovies = computed(() => (watchlist.value?.shared_watchlist_movies ?? [])
+  .filter(entry => movieFilter.value === 'all' || entry.is_watched === (movieFilter.value === 'watched')))
+const movieColumns = 'movie_id, added_by, is_watched, movie:movie_cache(original_title, localized_titles, poster_path, release_year)'
 
 useHead({ title: () => watchlist.value?.title ?? t('sharedWatchlists.title') })
 
@@ -180,9 +211,7 @@ const loadWatchlist = async () => {
     .select(`
       title, created_by,
       shared_watchlist_members(user_id, profile:profiles(username)),
-      shared_watchlist_movies(movie_id, added_by, is_watched, movie:movie_cache(
-        original_title, localized_titles, poster_path, release_year
-      ))
+      shared_watchlist_movies(${movieColumns})
     `)
     .eq('id', watchlistId)
     .order('joined_at', { referencedTable: 'shared_watchlist_members' })
@@ -234,28 +263,20 @@ const deleteOrLeave = () => runAction(async (list) => {
   await navigateTo(localePath('/shared-watchlists'))
 })
 
-const addMember = () => runAction(async (list) => {
-  if (!isOwner.value || !username.value) return
+const addMembers = () => runAction(async (list) => {
+  if (!isOwner.value || !selectedMembers.value.length) return
 
-  const { data: profile, error: lookupError } = await supabase.from('profiles')
-    .select('id, username').eq('username', username.value).maybeSingle()
-
-  if (lookupError) return 'sharedWatchlists.actionError'
-  if (!profile) return 'sharedWatchlists.profileNotFound'
-  if (list.shared_watchlist_members.some(member => member.user_id === profile.id)) {
-    return 'sharedWatchlists.alreadyMember'
-  }
-
+  const profiles = selectedMembers.value.filter(profile => !existingMemberIds.value.includes(profile.id))
+  if (!profiles.length) return
   const { error } = await supabase.from('shared_watchlist_members')
-    .insert({ watchlist_id: watchlistId, user_id: profile.id })
-
-  if (error?.code === '23505') {
-    await loadWatchlist()
-    return 'sharedWatchlists.alreadyMember'
-  }
+    .upsert(profiles.map(profile => ({ watchlist_id: watchlistId, user_id: profile.id })), {
+      onConflict: 'watchlist_id,user_id',
+      ignoreDuplicates: true
+    })
   if (error) return 'sharedWatchlists.actionError'
-  list.shared_watchlist_members.push({ user_id: profile.id, profile: { username: profile.username } })
-  username.value = ''
+
+  list.shared_watchlist_members.push(...profiles.map(profile => ({ user_id: profile.id, profile })))
+  selectedMembers.value = []
 })
 
 const removeMember = (member: WatchlistMember) => runAction(async (list) => {
@@ -275,6 +296,48 @@ const cardMovie = (entry: WatchlistMovie) => ({
   poster_path: entry.movie.poster_path,
   release_date: entry.movie.release_year?.toString()
 })
+
+const addMovie = async () => {
+  const movie = selectedMovie.value
+  const viewerId = userId.value
+  const list = watchlist.value
+  if (!movie || !list || !viewerId || saving.value) return
+
+  saving.value = true
+  movieAdded.value = false
+  movieAddError.value = ''
+  try {
+    if (!await getMovieDetails(movie.id)) {
+      movieAddError.value = 'sharedWatchlists.addMovieError'
+      return
+    }
+
+    const { error } = await addMovieToWatchlist(watchlistId, movie.id, viewerId)
+    if (error) {
+      movieAddError.value = 'sharedWatchlists.addMovieError'
+      return
+    }
+
+    const { data, error: loadError } = await supabase.from('shared_watchlist_movies').select(movieColumns)
+      .eq('watchlist_id', watchlistId).eq('movie_id', movie.id).single()
+      .overrideTypes<WatchlistMovie, { merge: false }>()
+
+    if (loadError) {
+      movieAddError.value = 'sharedWatchlists.addedMovieLoadError'
+      return
+    }
+    list.shared_watchlist_movies = [data, ...list.shared_watchlist_movies.filter(entry => entry.movie_id !== data.movie_id)]
+    if (movieFilter.value !== 'all' && data.is_watched !== (movieFilter.value === 'watched')) {
+      movieFilter.value = 'all'
+    }
+    selectedMovie.value = null
+    movieAdded.value = true
+  } catch {
+    movieAddError.value = 'sharedWatchlists.addMovieError'
+  } finally {
+    saving.value = false
+  }
+}
 
 const toggleWatched = (entry: WatchlistMovie) => runAction(async () => {
   const { data, error } = await supabase.from('shared_watchlist_movies')
