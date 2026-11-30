@@ -34,7 +34,17 @@
 
     <!-- Mode Recherche : affiche les membres correspondants -->
     <section v-if="query.trim()" aria-live="polite">
-      <h2 class="section-title">{{ $t('contacts.searchResults') }}</h2>
+      <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap mb-3">
+        <h2 class="section-title mb-0">{{ $t('contacts.searchResults') }}</h2>
+
+        <div v-if="results.length">
+          <label for="contacts-sort" class="visually-hidden">{{ $t('filters.sortLabel') }}</label>
+          <select id="contacts-sort" v-model="searchSort" class="form-select filter-select">
+            <option value="popular">{{ $t('contacts.sortPopular') }}</option>
+            <option value="alpha">{{ $t('contacts.sortAlpha') }}</option>
+          </select>
+        </div>
+      </div>
 
       <div v-if="searching" class="text-center py-5">
         <div class="spinner-border text-secondary" role="status">
@@ -42,13 +52,13 @@
         </div>
       </div>
 
-      <div v-else-if="!results.length" class="empty-state text-center p-5">
+      <div v-else-if="!sortedResults.length" class="empty-state text-center p-5">
         <i class="bi bi-person-x fs-1 text-muted" aria-hidden="true"></i>
         <p class="text-muted mt-2 mb-0">{{ $t('contacts.noUserFound') }}</p>
       </div>
 
       <div v-else class="row g-3">
-        <div v-for="member in results" :key="member.id" class="col-12 col-md-6 col-lg-4">
+        <div v-for="member in sortedResults" :key="member.id" class="col-12 col-md-6 col-lg-4">
           <UserCard
             :member="member"
             :following="isFollowing(member.id)"
@@ -134,7 +144,8 @@
 <script lang="ts" setup>
 definePageMeta({ middleware: 'auth' })
 
-const { t } = useI18n()
+const route = useRoute()
+const { t, locale } = useI18n()
 const {
   following,
   followers,
@@ -145,15 +156,23 @@ const {
   isFollowing,
   isFollower,
   toggleFollow,
-  searchProfiles
+  searchPopularProfiles
 } = useContacts()
 
 useHead({ title: () => t('contacts.title') })
 
 const tab = ref<'mutual' | 'following' | 'followers'>('following')
-const query = ref('')
+const query = ref((route.query.q as string) || '')
+const searchSort = ref<'popular' | 'alpha'>('popular')
 const results = ref<any[]>([])
 const searching = ref(false)
+
+const sortedResults = computed(() => {
+  if (searchSort.value === 'alpha') {
+    return [...results.value].sort((a, b) => a.username.localeCompare(b.username, locale.value))
+  }
+  return results.value // déjà trié par pertinence + nombre d'abonnés
+})
 
 const displayedList = computed(() => {
   if (tab.value === 'mutual') return mutualContacts.value
@@ -172,10 +191,10 @@ watch(query, (val) => {
   }
   searching.value = true
   timer = setTimeout(async () => {
-    results.value = await searchProfiles(val)
+    results.value = await searchPopularProfiles(val, 30)
     searching.value = false
   }, 250)
-})
+}, { immediate: true })
 
 onMounted(loadContacts)
 </script>
