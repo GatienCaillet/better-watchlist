@@ -39,7 +39,7 @@ export const useEvents = () => {
   const getEvent = (id: string) => supabase.from('events')
     .select(`
       id, title, event_type, event_date, location, movie_id, created_by,
-      organizer:profiles(username),
+      organizer:profiles!events_created_by_fkey(username),
       movie:movie_cache(original_title, localized_titles, release_year),
       event_invitations(invitee_id, status, profile:profiles(username))
     `)
