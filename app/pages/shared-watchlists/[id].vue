@@ -228,7 +228,7 @@ const deleteOrLeave = () => runAction(async (list) => {
   const { error } = owner
     ? await supabase.from('shared_watchlists').delete().eq('id', watchlistId).select('id').single()
     : await supabase.from('shared_watchlist_members').delete()
-      .eq('watchlist_id', watchlistId).eq('user_id', userId.value)
+      .eq('watchlist_id', watchlistId).eq('user_id', userId.value).select('user_id').single()
 
   if (error) return 'sharedWatchlists.actionError'
   await navigateTo(localePath('/shared-watchlists'))
@@ -263,7 +263,7 @@ const removeMember = (member: WatchlistMember) => runAction(async (list) => {
   if (!window.confirm(t('sharedWatchlists.confirmRemoveMember', { name: member.profile.username }))) return
 
   const { error } = await supabase.from('shared_watchlist_members').delete()
-    .eq('watchlist_id', watchlistId).eq('user_id', member.user_id)
+    .eq('watchlist_id', watchlistId).eq('user_id', member.user_id).select('user_id').single()
 
   if (error) return 'sharedWatchlists.actionError'
   list.shared_watchlist_members = list.shared_watchlist_members.filter(item => item.user_id !== member.user_id)
