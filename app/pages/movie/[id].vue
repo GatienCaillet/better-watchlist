@@ -43,6 +43,7 @@
               <i class="bi bi-bookmark-plus" aria-hidden="true"></i> {{ $t('addToWatchlist') }}
             </NuxtLinkLocale>
             <p v-if="watchlistError" class="small text-danger mb-2" role="alert">{{ watchlistError }}</p>
+            <SharedWatchlistMoviePicker v-if="userId" :key="movie.id" :movie-id="movie.id" />
             <button type="button" class="btn btn-outline-secondary w-100">
               <i class="bi bi-star" aria-hidden="true"></i> {{ $t('rate') }}
             </button>

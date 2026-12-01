@@ -104,6 +104,16 @@
               </NuxtLinkLocale>
             </li>
             <li>
+              <NuxtLinkLocale to="/shared-watchlists" class="dropdown-item" @click="userOpen = false">
+                <i class="bi bi-people me-2" aria-hidden="true"></i>{{ $t('sharedWatchlists.title') }}
+              </NuxtLinkLocale>
+            </li>
+            <li>
+              <NuxtLinkLocale to="/events" class="dropdown-item" @click="userOpen = false">
+                <i class="bi bi-calendar-event me-2" aria-hidden="true"></i>{{ $t('events.title') }}
+              </NuxtLinkLocale>
+            </li>
+            <li>
               <NuxtLinkLocale to="/settings" class="dropdown-item" @click="userOpen = false">
                 <i class="bi bi-gear me-2" aria-hidden="true"></i>{{ $t('nav.settings') }}
               </NuxtLinkLocale>
