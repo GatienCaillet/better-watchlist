@@ -46,9 +46,8 @@
 import { useSharedWatchlists, type SharedWatchlistSummary } from '~/composables/useSharedWatchlists'
 
 const props = defineProps<{ movieId: number }>()
-const supabase = useSupabaseClient()
 const { userId } = useCurrentUser()
-const { listWatchlists } = useSharedWatchlists()
+const { listWatchlists, addMovieToWatchlist } = useSharedWatchlists()
 
 const open = ref(false)
 const loading = ref(false)
@@ -81,11 +80,7 @@ const addMovie = async () => {
 
   saving.value = true
   addedList.value = null
-  const { error } = await supabase.from('shared_watchlist_movies').upsert({
-    watchlist_id: list.id,
-    movie_id: props.movieId,
-    added_by: userId.value
-  }, { onConflict: 'watchlist_id,movie_id', ignoreDuplicates: true })
+  const { error } = await addMovieToWatchlist(list.id, props.movieId, userId.value)
 
   addError.value = !!error
   if (!error) addedList.value = list
