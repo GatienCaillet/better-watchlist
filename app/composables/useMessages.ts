@@ -2,6 +2,7 @@
 export const useMessages = () => {
   const supabase = useSupabaseClient()
   const { userId } = useCurrentUser()
+  const { markMessageNotificationsFrom } = useNotifications()
 
   const conversations = useState<any[]>('chat_conversations', () => [])
   const activePeer = ref<any>(null)
@@ -52,9 +53,12 @@ export const useMessages = () => {
     conversations.value = Array.from(byPeer.values())
   }
 
-  // Marque les messages reçus de cet interlocuteur comme lus (RLS : receiver_id uniquement)
+  // Marque les messages reçus de cet interlocuteur comme lus + ses notifications associées
   const markThreadAsRead = async (peerId: string) => {
     if (!userId.value) return
+
+    await markMessageNotificationsFrom(peerId)
+
     const unreadIds = messages.value
       .filter(m => m.sender_id === peerId && m.receiver_id === userId.value && !m.read_at)
       .map(m => m.id)
@@ -179,9 +183,10 @@ export const useMessages = () => {
   // Abonnement Realtime : messages entrants, accusés de lecture, réactions émojis
   const subscribeMessages = () => {
     if (!userId.value) return null
+    const channelId = `messages:${userId.value}:${Math.random().toString(36).slice(2, 7)}`
 
     return supabase
-      .channel(`messages:${userId.value}`)
+      .channel(channelId)
       .on(
         'postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'direct_messages' },
