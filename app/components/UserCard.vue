@@ -35,10 +35,17 @@
     <div class="d-flex align-items-center gap-2 pt-2 border-top">
       <NuxtLinkLocale
         :to="{ path: '/messages', query: { with: member.id } }"
-        class="btn btn-sm btn-outline-secondary flex-grow-1"
+        class="btn btn-sm btn-outline-secondary flex-grow-1 d-inline-flex align-items-center justify-content-center gap-1"
       >
         <i class="bi bi-chat-dots" aria-hidden="true"></i>
-        {{ $t('contacts.message') }}
+        <span>{{ $t('contacts.message') }}</span>
+        <span
+          v-if="unreadCount && unreadCount > 0"
+          class="badge rounded-pill bg-dark ms-1"
+          :aria-label="$t('notifications.unread', { count: unreadCount })"
+        >
+          {{ unreadCount > 9 ? '9+' : unreadCount }}
+        </span>
       </NuxtLinkLocale>
 
       <button
@@ -68,6 +75,7 @@ defineProps<{
   following: boolean
   followsYou?: boolean
   busy?: boolean
+  unreadCount?: number
 }>()
 
 defineEmits<{
