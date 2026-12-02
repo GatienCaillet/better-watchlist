@@ -124,7 +124,11 @@
           </div>
 
           <!-- Zone des messages -->
-          <div ref="threadEl" class="card-body overflow-auto d-flex flex-column gap-3 flex-grow-1 p-3">
+          <div
+            ref="threadEl"
+            class="card-body overflow-auto d-flex flex-column gap-3 flex-grow-1 p-3"
+            @scroll.passive="onThreadScroll"
+          >
             <div v-if="loadingThread" class="text-center text-muted my-auto">
               <div class="spinner-border spinner-border-sm" role="status"></div>
             </div>
@@ -228,6 +232,7 @@
               class="form-control rounded-pill"
               :placeholder="$t('messages.inputPlaceholder')"
               autocomplete="off"
+              @focus="onAcknowledgePeer"
             />
             <button type="submit" class="btn btn-primary rounded-pill px-4" :disabled="!draft.trim() || sending">
               <i class="bi bi-send" aria-hidden="true"></i>
@@ -250,6 +255,7 @@ const route = useRoute()
 const router = useRouter()
 const { t } = useI18n()
 const { userId } = useCurrentUser()
+const { markMessageNotificationsFrom } = useNotifications()
 const {
   conversations,
   activePeer,
@@ -279,6 +285,18 @@ const filteredConversations = computed(() => {
   if (!q) return conversations.value
   return conversations.value.filter(c => c.peer.username.toLowerCase().includes(q))
 })
+
+const onAcknowledgePeer = () => {
+  if (activePeer.value?.id) markMessageNotificationsFrom(activePeer.value.id)
+}
+
+const onThreadScroll = () => {
+  if (!threadEl.value || !activePeer.value?.id) return
+  const { scrollTop, clientHeight, scrollHeight } = threadEl.value
+  if (scrollTop + clientHeight >= scrollHeight - 24) {
+    markMessageNotificationsFrom(activePeer.value.id)
+  }
+}
 
 const scrollToBottom = async () => {
   await nextTick()
