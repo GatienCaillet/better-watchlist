@@ -50,6 +50,9 @@
       </div>
 
       <div class="nav-actions">
+        <!-- Cloche de notifications (utilisateurs connectés) -->
+        <NotificationsDropdown v-if="user" />
+
         <!-- Choix de la langue -->
         <div ref="langMenu" class="dropdown">
           <button
@@ -158,7 +161,11 @@ const userMenu = ref<HTMLElement | null>(null)
 // La watchlist n'apparaît que pour un utilisateur connecté
 const links = computed(() => [
   { to: '/', label: 'nav.films' },
-  ...(user.value ? [{ to: '/watchlist', label: 'watchlist' }] : [])
+  ...(user.value ? [
+    { to: '/watchlist', label: 'watchlist' },
+    { to: '/contacts', label: 'nav.contacts' },
+    { to: '/messages', label: 'nav.messages' }
+  ] : [])
 ])
 
 // Page courante : l'accueil doit correspondre exactement, les autres par préfixe
