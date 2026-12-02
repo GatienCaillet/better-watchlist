@@ -64,6 +64,7 @@
             :following="isFollowing(member.id)"
             :follows-you="isFollower(member.id)"
             :busy="pendingIds.has(member.id)"
+            :unread-count="unreadCountFrom(member.id)"
             @toggle-follow="toggleFollow"
           />
         </div>
@@ -133,6 +134,7 @@
             :following="isFollowing(member.id)"
             :follows-you="isFollower(member.id)"
             :busy="pendingIds.has(member.id)"
+            :unread-count="unreadCountFrom(member.id)"
             @toggle-follow="toggleFollow"
           />
         </div>
@@ -146,6 +148,7 @@ definePageMeta({ middleware: 'auth' })
 
 const route = useRoute()
 const { t, locale } = useI18n()
+const { unreadCountFrom } = useNotifications()
 const {
   following,
   followers,
@@ -171,7 +174,7 @@ const sortedResults = computed(() => {
   if (searchSort.value === 'alpha') {
     return [...results.value].sort((a, b) => a.username.localeCompare(b.username, locale.value))
   }
-  return results.value // déjà trié par pertinence + nombre d'abonnés
+  return results.value
 })
 
 const displayedList = computed(() => {
