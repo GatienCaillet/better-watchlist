@@ -50,6 +50,9 @@
       </div>
 
       <div class="nav-actions">
+        <!-- Cloche de notifications (utilisateurs connectés) -->
+        <NotificationsDropdown v-if="user" />
+
         <!-- Choix de la langue -->
         <div ref="langMenu" class="dropdown">
           <button
