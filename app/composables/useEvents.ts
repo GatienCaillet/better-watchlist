@@ -15,6 +15,7 @@ export type EventSummary = {
   event_type: EventType
   event_date: string
   created_by: string
+  organizer: { username: string } | null
   my_invitation: { status: InvitationStatus }[]
 }
 
@@ -30,7 +31,7 @@ export const useEvents = () => {
   const supabase = useSupabaseClient()
 
   const listEvents = (userId: string) => supabase.from('events')
-    .select('id, title, event_type, event_date, created_by, my_invitation:event_invitations(status)')
+    .select('id, title, event_type, event_date, created_by, organizer:profiles!events_created_by_fkey(username), my_invitation:event_invitations(status)')
     .eq('my_invitation.invitee_id', userId)
     .order('event_date')
     .order('id')

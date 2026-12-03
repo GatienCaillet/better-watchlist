@@ -119,6 +119,10 @@ const toggleMenu = () => {
 
 const normalizeType = (rawType?: string) => {
   const up = (rawType || '').toUpperCase().trim()
+  if (up === 'EVENT_INVITATION') return 'EVENT_INVITE'
+  if (up === 'EVENT_RESPONSE') return 'EVENT_RESPONSE'
+  if (up === 'POST_SHARE') return 'SHARE'
+  if (up === 'POST_REACTION') return 'REACTION'
   if (up.includes('MESSAGE') || up === 'DM') return 'MESSAGE'
   if (up.includes('FOLLOW')) return 'FOLLOW'
   if (up.includes('WATCHLIST')) return 'WATCHLIST_INVITE'
@@ -154,7 +158,11 @@ const onSelect = async (notif: any) => {
   } else if (type === 'FOLLOW') {
     await navigateTo(localePath('/contacts'))
   } else if (type === 'WATCHLIST_INVITE') {
-    await navigateTo(localePath('/watchlist'))
+    // entity_id = la liste collaborative concernée
+    await navigateTo(localePath(notif.entity_id ? `/shared-watchlists/${notif.entity_id}` : '/shared-watchlists'))
+  } else if (type === 'EVENT_INVITE' || type === 'EVENT_RESPONSE') {
+    // entity_id = l'événement : l'invité y répond, l'organisateur y voit les réponses
+    await navigateTo(localePath(notif.entity_id ? `/events/${notif.entity_id}` : '/events'))
   }
 }
 

@@ -2,6 +2,7 @@
 export const useNotifications = () => {
   const supabase = useSupabaseClient()
   const { userId } = useCurrentUser()
+  const { loadPendingCount } = useEventInvitations()
 
   const notifications = useState<any[]>('user_notifications', () => [])
   const loadingNotifications = ref(false)
@@ -135,6 +136,8 @@ export const useNotifications = () => {
           }
 
           notifications.value.unshift({ ...inserted, actor })
+          // Nouvelle invitation : le badge "Événements" du menu se met à jour tout de suite
+          if (inserted.type === 'EVENT_INVITATION') loadPendingCount()
         }
       )
       .on(

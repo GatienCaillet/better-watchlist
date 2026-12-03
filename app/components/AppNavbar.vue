@@ -91,7 +91,11 @@
             :aria-label="$t('nav.account')"
             @click="userOpen = !userOpen"
           >
-            <span class="user-initial" aria-hidden="true">{{ initial }}</span>
+            <span class="user-initial position-relative" aria-hidden="true">
+              {{ initial }}
+              <span v-if="pendingCount" class="pending-dot"></span>
+            </span>
+            <span v-if="pendingCount" class="visually-hidden">{{ $t('invitations.pendingCount', { count: pendingCount }) }}</span>
             <span v-if="profile" class="d-none d-xl-inline user-name">{{ profile.username }}</span>
             <i class="bi bi-chevron-down small d-none d-sm-inline" aria-hidden="true"></i>
           </button>
@@ -114,6 +118,10 @@
             <li>
               <NuxtLinkLocale to="/events" class="dropdown-item" @click="userOpen = false">
                 <i class="bi bi-calendar-event me-2" aria-hidden="true"></i>{{ $t('events.title') }}
+                <span v-if="pendingCount" class="badge rounded-pill bg-dark ms-1">
+                  {{ pendingCount }}
+                  <span class="visually-hidden">{{ $t('invitations.pendingCount', { count: pendingCount }) }}</span>
+                </span>
               </NuxtLinkLocale>
             </li>
             <li>
@@ -231,6 +239,11 @@ const initial = computed(() => (profile.value?.username || user.value?.email || 
 // Le profil est chargé au démarrage par le plugin current-user,
 // on le recharge seulement en cas de connexion / déconnexion
 watch(userId, loadProfile)
+
+// Invitations à des événements en attente de réponse (badge sur le menu du compte)
+const { pendingCount, loadPendingCount } = useEventInvitations()
+watch(userId, loadPendingCount)
+onMounted(loadPendingCount)
 
 // Les menus se ferment quand on change de page
 watch(() => route.fullPath, () => {
@@ -458,6 +471,18 @@ onBeforeUnmount(() => {
     height: 2.5rem;
     padding: 0 0.2rem;
   }
+}
+
+// Pastille : invitation à un événement en attente de réponse
+.pending-dot {
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 50%;
+  background: #dc2626;
+  border: 2px solid var(--bw-bg);
 }
 
 .user-initial {

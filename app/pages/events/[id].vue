@@ -63,6 +63,10 @@
 
       <section aria-labelledby="event-guests">
         <h2 id="event-guests" class="h5">{{ $t('events.guests') }}</h2>
+        <!-- Résumé des réponses : l'organisateur voit d'un coup d'œil qui n'a pas encore répondu -->
+        <p v-if="event.event_invitations.length" class="small text-muted">
+          {{ $t('invitations.summary', responseCounts) }}
+        </p>
         <p v-if="!event.event_invitations.length" class="text-muted">{{ $t('events.noGuests') }}</p>
         <ul v-else class="list-group">
           <li
@@ -88,6 +92,7 @@ const supabase = useSupabaseClient()
 const { t, locale } = useI18n()
 const { userId } = useCurrentUser()
 const { getEvent } = useEvents()
+const { respondToInvitation } = useEventInvitations()
 const localePath = useLocalePath()
 const id = String(useRoute().params.id)
 const event = ref<EventDetail | null>(null)
@@ -98,6 +103,14 @@ const saving = ref(false)
 const editing = ref(false)
 
 const isOrganizer = computed(() => !!event.value && event.value.created_by === userId.value)
+const responseCounts = computed(() => {
+  const invitations = event.value?.event_invitations ?? []
+  return {
+    accepted: invitations.filter(invite => invite.status === 'ACCEPTED').length,
+    pending: invitations.filter(invite => invite.status === 'PENDING').length,
+    declined: invitations.filter(invite => invite.status === 'DECLINED').length
+  }
+})
 const myInvitation = computed(() => event.value?.event_invitations.find(invite => invite.invitee_id === userId.value))
 
 useHead({ title: () => event.value?.title ?? t('events.title') })
@@ -156,11 +169,9 @@ const respond = async (status: Exclude<InvitationStatus, 'PENDING'>) => {
 
   saving.value = true
   actionError.value = ''
-  const { data, error } = await supabase.from('event_invitations')
-    .update({ status }).eq('event_id', id).eq('invitee_id', invitation.invitee_id)
-    .select('status').single().overrideTypes<{ status: InvitationStatus }, { merge: false }>()
+  const { data, error } = await respondToInvitation(id, status)
 
-  if (error) {
+  if (error || !data) {
     actionError.value = 'events.responseError'
   } else {
     invitation.status = data.status
