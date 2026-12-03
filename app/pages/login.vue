@@ -22,7 +22,15 @@
         </div>
 
         <div class="mb-4">
-          <label for="login-password" class="form-label">{{ $t('auth.password') }}</label>
+          <div class="d-flex justify-content-between align-items-baseline">
+            <label for="login-password" class="form-label">{{ $t('auth.password') }}</label>
+            <NuxtLinkLocale
+              :to="{ path: '/forgot-password', query: email ? { email } : {} }"
+              class="small link-secondary"
+            >
+              {{ $t('resetPassword.forgotLink') }}
+            </NuxtLinkLocale>
+          </div>
           <input
             id="login-password"
             v-model="password"
