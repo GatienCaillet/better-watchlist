@@ -101,14 +101,14 @@ Chaque scénario est suivi de son modèle de tâches. Notation : une tâche comp
   1. **Création d'une liste partagée :** Lucas ouvre « Mon compte » → « Listes collaboratives », saisit « Soirées Coloc & Amis » dans « Nom de la liste » et clique sur « Créer une liste » (« Liste créée. »).
   2. **Ajout de membres :** Dans la liste, il tape au moins deux caractères dans « Chercher une personne », sélectionne Sarah, Marc et Inès, puis clique sur « Ajouter les membres sélectionnés ». Chacun reçoit une notification « lucas t'a invité dans une watchlist. ».
   3. **Ajout de films à plusieurs :** Depuis la fiche d'un film, Sarah choisit la liste dans « Ajouter à une liste collaborative » et clique sur « Ajouter » (« Ce film figure dans Soirées Coloc & Amis. »). Marc, lui, ajoute un film directement depuis la liste avec « Chercher un film » puis « Ajouter le film ».
-  4. **Organisation d'une séance :** Lucas filtre la liste sur « À voir », choisit un film et clique sur « Organiser une séance ». Le formulaire d'événement est prérempli avec le film et les membres de la liste proposés comme invités. Il choisit le « Type d'événement » (« Soirée film »), une « Date et heure » future et un « Lieu ». Le bouton « Créer un événement » reste inactif tant qu'il n'a pas invité au moins trois personnes.
+  4. **Organisation d'une séance :** Lucas filtre la liste sur « À voir », choisit un film et clique sur « Organiser une séance ». Le formulaire d'événement est prérempli avec le film et les membres de la liste proposés comme invités. Il choisit le « Type d'événement » (« Soirée film »), une « Date et heure » future et un « Lieu ». Le bouton « Créer un événement » reste inactif tant qu'il n'a invité personne (une personne suffit).
   5. **Réponse aux invitations :** Sarah, Marc et Inès reçoivent une notification d'invitation. Sur la page de l'événement, chacun clique sur « Accepter » ou « Refuser » ; le statut de l'invité passe de « En attente » à « Acceptée » / « Refusée ». Lucas est notifié de chaque réponse.
   6. **Après la séance :** Lucas coche le film comme « Vu ensemble » dans la liste.
 
 > Points à corriger repérés en rédigeant ce scénario :
 > - les notifications d'événement (`EVENT_INVITATION`, `EVENT_RESPONSE`) s'affichent avec le texte générique « a interagi avec toi. » et ne mènent nulle part au clic ;
 > - un clic sur une invitation à une liste collaborative mène à « Ma watchlist » (liste personnelle) au lieu de la liste partagée ;
-> - l'ancien scénario prévoyait 2 invités : l'application en impose désormais 3 minimum (d'où l'ajout d'Inès).
+> - ~~l'application imposait 3 invités minimum~~ : corrigé, un seul invité suffit désormais.
 
 **Modèles de tâches :** création de la liste et organisation de la séance (les notifications reçues suivent [notifications.svg](notifications.svg)).
 
