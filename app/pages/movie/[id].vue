@@ -91,6 +91,10 @@
                 <i class="bi bi-star-fill" aria-hidden="true"></i>
                 <strong>{{ (movie.vote_average / 2).toFixed(1) }}</strong><span class="text-muted">/ 5</span>
               </div>
+              <span v-if="movie.release_date" class="text-muted">
+                <i class="bi bi-calendar3" aria-hidden="true"></i>
+                <time :datetime="movie.release_date">{{ formatLongDate(movie.release_date, locale, false) }}</time>
+              </span>
               <span v-if="formattedRuntime" class="text-muted">
                 <i class="bi bi-clock" aria-hidden="true"></i> {{ formattedRuntime }}
               </span>

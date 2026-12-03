@@ -15,7 +15,20 @@
         </div>
         <div class="col-12 col-sm-6">
           <label for="event-date" class="form-label">{{ $t('events.date') }}</label>
-          <input id="event-date" v-model="date" type="datetime-local" class="form-control" required />
+          <!-- Le champ natif suit la langue du navigateur : on affiche la date choisie dans la langue de l'interface -->
+          <input
+            id="event-date"
+            v-model="date"
+            type="datetime-local"
+            class="form-control"
+            :lang="localeTag(locale)"
+            aria-describedby="event-date-preview"
+            required
+          />
+          <div id="event-date-preview" class="form-text" aria-live="polite">
+            <i v-if="datePreview" class="bi bi-calendar-check" aria-hidden="true"></i>
+            {{ datePreview }}
+          </div>
         </div>
         <div class="col-12">
           <label for="event-location" class="form-label">{{ $t('events.location') }}</label>
@@ -63,6 +76,10 @@ const selectedMovie = ref<MovieChoice | null>(props.initial?.movie_id && props.i
   id: props.initial.movie_id,
   title: movieTitle(props.initial.movie, locale.value)
 } : (props.fromWatchlist ?? null))
+const datePreview = computed(() => {
+  const value = new Date(date.value)
+  return date.value && Number.isFinite(value.getTime()) ? formatLongDate(value, locale.value) : ''
+})
 const preparingMovie = ref(false)
 const validationError = ref('')
 

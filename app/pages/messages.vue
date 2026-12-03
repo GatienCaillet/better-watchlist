@@ -146,7 +146,7 @@
               <div class="msg-bubble px-3 py-2" :class="msg.sender_id === userId ? 'mine' : 'theirs'">
                 <p class="mb-1 text-pre-line">{{ msg.content }}</p>
                 <div class="d-flex align-items-center justify-content-end gap-1 msg-meta">
-                  <span>{{ formatTime(msg.created_at) }}</span>
+                  <time :datetime="msg.created_at" :title="formatDate(msg.created_at, locale, true)">{{ formatMessageDate(msg.created_at, locale) }}</time>
                   <i
                     v-if="msg.sender_id === userId"
                     class="bi"
@@ -253,7 +253,7 @@ definePageMeta({ middleware: 'auth' })
 
 const route = useRoute()
 const router = useRouter()
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const { userId } = useCurrentUser()
 const { markMessageNotificationsFrom } = useNotifications()
 const {
@@ -361,9 +361,6 @@ const groupReactions = (reactions: Array<{ emoji_code: string; user_id: string }
   }
   return groups
 }
-
-const formatTime = (iso: string) =>
-  new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
 
 watch(() => messages.value.length, scrollToBottom)
 

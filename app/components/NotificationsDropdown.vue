@@ -68,9 +68,9 @@
               <strong>{{ notif.actor?.username || $t('notifications.someone') }}</strong>
               {{ ' ' + labelFor(notif) }}
             </p>
-            <span class="text-muted" style="font-size: 0.72rem;">
-              {{ formatRelative(notif.created_at) }}
-            </span>
+            <time class="text-muted" style="font-size: 0.72rem;" :datetime="notif.created_at" :title="formatDate(notif.created_at, locale, true)">
+              {{ formatRelative(notif.created_at, locale) }}
+            </time>
           </div>
 
           <span v-if="!notif.read_at" class="unread-dot mt-2" aria-hidden="true"></span>
@@ -91,7 +91,7 @@
 </template>
 
 <script lang="ts" setup>
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const localePath = useLocalePath()
 const {
   groupedNotifications,
@@ -137,13 +137,6 @@ const labelFor = (notif: any) => {
   return translated !== key ? translated : t('notifications.types.DEFAULT')
 }
 
-const formatRelative = (iso: string) => {
-  const diffMin = Math.max(1, Math.floor((Date.now() - new Date(iso).getTime()) / 60000))
-  if (diffMin < 60) return `${diffMin} min`
-  const diffH = Math.floor(diffMin / 60)
-  if (diffH < 24) return `${diffH} h`
-  return new Date(iso).toLocaleDateString([], { day: '2-digit', month: '2-digit' })
-}
 
 const onSelect = async (notif: any) => {
   open.value = false

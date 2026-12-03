@@ -32,7 +32,7 @@
         <dt>{{ $t('events.type') }}</dt>
         <dd>{{ $t(`events.types.${event.event_type}`) }}</dd>
         <dt>{{ $t('events.date') }}</dt>
-        <dd><time :datetime="event.event_date">{{ formatDate(event.event_date, locale, true) }}</time></dd>
+        <dd><time :datetime="event.event_date">{{ formatLongDate(event.event_date, locale) }}</time></dd>
         <dt v-if="event.location">{{ $t('events.place') }}</dt>
         <dd v-if="event.location" class="text-break">{{ event.location }}</dd>
         <dt v-if="event.movie && event.movie_id">{{ $t('events.film') }}</dt>
