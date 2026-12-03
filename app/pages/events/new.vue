@@ -12,7 +12,12 @@
         <section class="mt-4" aria-labelledby="event-invitees">
           <h2 id="event-invitees" class="h5">{{ $t('events.guests') }}</h2>
           <p class="text-muted small">{{ $t('events.minimumGuests') }}</p>
-          <ProfilePicker v-model="invitees" :excluded-ids="excludedIds" :suggestions="suggestedInvitees" />
+          <ProfilePicker
+            v-model="invitees"
+            :excluded-ids="excludedIds"
+            :suggestions="suggestedInvitees.length ? suggestedInvitees : contactSuggestions"
+            :suggestions-label="suggestedInvitees.length ? undefined : $t('contactsFromEvent.fromContacts')"
+          />
         </section>
       </EventForm>
       <p v-if="saveError" class="alert alert-danger mt-3 mb-0" role="alert">{{ $t('events.createError') }}</p>
@@ -90,5 +95,14 @@ const createEvent = async (fields: EventFields) => {
   saving.value = false
 }
 
-onMounted(prefillFromWatchlist)
+// Sans liste partagée d'origine, on propose ses contacts (contacts mutuels d'abord, puis abonnements)
+const { following, mutualContacts, loadContacts } = useContacts()
+const contactSuggestions = computed<SelectableProfile[]>(() => {
+  const mutualIds = new Set(mutualContacts.value.map(profile => profile.id))
+  return [...following.value]
+    .sort((a, b) => Number(mutualIds.has(b.id)) - Number(mutualIds.has(a.id)) || a.username.localeCompare(b.username, locale.value))
+    .map(({ id, username, avatar_url }) => ({ id, username, avatar_url: avatar_url ?? null }))
+})
+
+onMounted(() => Promise.all([prefillFromWatchlist(), loadContacts()]))
 </script>
