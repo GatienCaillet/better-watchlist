@@ -28,7 +28,7 @@ import type { SelectableProfile } from '~/types/profile'
 
 definePageMeta({ middleware: 'auth', key: route => route.fullPath })
 
-const minimumInvitees = 3
+const minimumInvitees = 1
 const supabase = useSupabaseClient()
 const { userId } = useCurrentUser()
 const { t, locale } = useI18n()

@@ -466,7 +466,7 @@ $$;
 
 -- ==============================================================================
 -- CRÉATION D'ÉVÉNEMENT (RPC)
--- Seul moyen de créer un événement : garantit au moins 3 invités dans la même transaction.
+-- Seul moyen de créer un événement : garantit au moins 1 invité dans la même transaction.
 -- Appel côté front : supabase.rpc('create_event', { p_title, p_event_type, p_event_date, p_location, p_movie_id, p_invitee_ids })
 -- ==============================================================================
 CREATE FUNCTION create_event(
@@ -499,8 +499,8 @@ BEGIN
   FROM unnest(p_invitee_ids) AS i
   WHERE i IS NOT NULL AND i <> auth.uid();
 
-  IF coalesce(array_length(invitees, 1), 0) < 3 THEN
-    RAISE EXCEPTION 'Un événement doit avoir au moins 3 invités';
+  IF coalesce(array_length(invitees, 1), 0) < 1 THEN
+    RAISE EXCEPTION 'Un événement doit avoir au moins 1 invité';
   END IF;
 
   INSERT INTO events (title, event_type, event_date, location, movie_id, created_by)
