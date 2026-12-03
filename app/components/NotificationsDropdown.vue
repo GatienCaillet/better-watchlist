@@ -160,6 +160,9 @@ const onSelect = async (notif: any) => {
   } else if (type === 'WATCHLIST_INVITE') {
     // entity_id = la liste collaborative concernée
     await navigateTo(localePath(notif.entity_id ? `/shared-watchlists/${notif.entity_id}` : '/shared-watchlists'))
+  } else if (['LIKE', 'COMMENT', 'SHARE', 'REACTION'].includes(type) && notif.entity_id) {
+    // entity_id = la publication concernée (pour un partage : le nouveau post)
+    await navigateTo(localePath(`/post/${notif.entity_id}`))
   } else if (type === 'EVENT_INVITE' || type === 'EVENT_RESPONSE') {
     // entity_id = l'événement : l'invité y répond, l'organisateur y voit les réponses
     await navigateTo(localePath(notif.entity_id ? `/events/${notif.entity_id}` : '/events'))
