@@ -40,7 +40,10 @@
           <NuxtLinkLocale :to="`/movie/${event.movie_id}`">{{ movieTitle(event.movie, locale) }}</NuxtLinkLocale>
         </dd>
         <dt>{{ $t('events.organizer') }}</dt>
-        <dd class="mb-0">{{ event.organizer.username }}</dd>
+        <dd class="mb-0 d-flex flex-wrap align-items-center gap-2">
+          <span class="text-break">{{ event.organizer.username }}</span>
+          <FollowButton :profile="{ id: event.created_by, username: event.organizer.username }" />
+        </dd>
       </dl>
 
       <section v-if="myInvitation" class="mb-4" aria-labelledby="event-response">
@@ -72,10 +75,17 @@
           <li
             v-for="invitation in event.event_invitations"
             :key="invitation.invitee_id"
-            class="list-group-item d-flex flex-wrap justify-content-between gap-2"
+            class="list-group-item d-flex flex-wrap align-items-center justify-content-between gap-2"
           >
-            <span class="text-break">{{ invitation.profile.username }}</span>
-            <span class="text-muted">{{ $t(`events.status.${invitation.status}`) }}</span>
+            <span class="text-break">
+              {{ invitation.profile.username }}
+              <span v-if="invitation.invitee_id === userId" class="text-muted small">({{ $t('contactsFromEvent.you') }})</span>
+            </span>
+            <span class="d-flex flex-wrap align-items-center gap-2">
+              <span class="text-muted small">{{ $t(`events.status.${invitation.status}`) }}</span>
+              <!-- Ajouter un autre participant à ses contacts directement depuis l'événement -->
+              <FollowButton :profile="{ id: invitation.invitee_id, username: invitation.profile.username }" />
+            </span>
           </li>
         </ul>
       </section>
@@ -179,5 +189,7 @@ const respond = async (status: Exclude<InvitationStatus, 'PENDING'>) => {
   saving.value = false
 }
 
-onMounted(loadEvent)
+// Abonnements chargés pour savoir qui est déjà dans les contacts
+const { loadContacts } = useContacts()
+onMounted(() => Promise.all([loadEvent(), loadContacts()]))
 </script>

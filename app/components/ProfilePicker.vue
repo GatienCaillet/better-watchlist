@@ -21,7 +21,7 @@
       {{ $t('profilePicker.empty') }}
     </p>
     <template v-else-if="options.length">
-      <p v-if="query.length < 2" class="small fw-semibold mb-2">{{ $t('profilePicker.suggestions') }}</p>
+      <p v-if="query.length < 2" class="small fw-semibold mb-2">{{ suggestionsLabel || $t('profilePicker.suggestions') }}</p>
       <ul class="list-group mb-2">
         <li v-for="profile in options" :key="profile.id" class="list-group-item p-0">
           <button type="button" class="list-group-item-action border-0 d-flex align-items-center gap-2 text-start py-2 px-3" @click="select(profile)">
@@ -60,7 +60,7 @@
 import { useId } from 'vue'
 import type { SelectableProfile } from '~/types/profile'
 
-const props = withDefaults(defineProps<{ excludedIds?: string[]; suggestions?: SelectableProfile[] }>(), {
+const props = withDefaults(defineProps<{ excludedIds?: string[]; suggestions?: SelectableProfile[]; suggestionsLabel?: string }>(), {
   excludedIds: () => [],
   suggestions: () => []
 })
