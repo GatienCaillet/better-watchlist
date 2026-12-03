@@ -104,6 +104,48 @@
         <span>{{ platformError }}</span>
       </div>
     </section>
+
+    <!-- Suppression définitive du compte : on explique ce qui disparaît et on fait retaper le pseudo -->
+    <section v-if="profile" class="card p-4 mt-4 danger-zone" aria-labelledby="delete-account-title">
+      <h2 id="delete-account-title" class="h6 fw-bold text-danger mb-1">{{ $t('deleteAccount.title') }}</h2>
+      <p class="text-muted small mb-3">{{ $t('deleteAccount.help') }}</p>
+
+      <button v-if="!deleteOpen" type="button" class="btn btn-outline-danger align-self-start" @click="deleteOpen = true">
+        <i class="bi bi-trash3" aria-hidden="true"></i> {{ $t('deleteAccount.open') }}
+      </button>
+
+      <form v-else novalidate @submit.prevent="deleteAccount">
+        <ul class="small mb-3">
+          <li>{{ $t('deleteAccount.listContent') }}</li>
+          <li>{{ $t('deleteAccount.listSocial') }}</li>
+          <li>{{ $t('deleteAccount.listEvents') }}</li>
+        </ul>
+        <label for="delete-confirm" class="form-label small">
+          {{ $t('deleteAccount.confirmLabel') }} <strong>{{ profile.username }}</strong>
+        </label>
+        <input
+          id="delete-confirm"
+          v-model.trim="deleteConfirmation"
+          class="form-control mb-3"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+        />
+        <div v-if="deleteError" class="alert alert-danger d-flex gap-2 py-2 small" role="alert">
+          <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+          <span>{{ deleteError }}</span>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <button type="submit" class="btn btn-danger" :disabled="deleting || deleteConfirmation !== profile.username">
+            <span v-if="deleting" class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+            {{ $t('deleteAccount.confirm') }}
+          </button>
+          <button type="button" class="btn btn-outline-secondary" :disabled="deleting" @click="cancelDelete">
+            {{ $t('deleteAccount.cancel') }}
+          </button>
+        </div>
+      </form>
+    </section>
   </div>
 </template>
 
@@ -188,6 +230,38 @@ const saveProfile = async () => {
   saved.value = true
 }
 
+// Suppression du compte (route serveur : le client n'a pas le droit de supprimer un utilisateur Auth)
+const localePath = useLocalePath()
+const deleteOpen = ref(false)
+const deleteConfirmation = ref('')
+const deleting = ref(false)
+const deleteError = ref('')
+
+const cancelDelete = () => {
+  deleteOpen.value = false
+  deleteConfirmation.value = ''
+  deleteError.value = ''
+}
+
+const deleteAccount = async () => {
+  if (!profile.value || deleteConfirmation.value !== profile.value.username) return
+  deleting.value = true
+  deleteError.value = ''
+  try {
+    await $fetch('/api/account', { method: 'DELETE', body: { username: deleteConfirmation.value } })
+  } catch (error) {
+    console.error(error)
+    deleteError.value = t('deleteAccount.error')
+    deleting.value = false
+    return
+  }
+  // La session locale n'est plus valide : on la nettoie puis on quitte l'espace connecté
+  await supabase.auth.signOut({ scope: 'local' })
+  profile.value = null
+  platforms.value = []
+  await navigateTo({ path: localePath('/'), query: { accountDeleted: '1' } })
+}
+
 const { getProviders } = useMovies()
 
 const providers = ref<any[]>([])
@@ -230,6 +304,10 @@ const togglePlatform = async (providerId: number) => {
 <style lang="scss" scoped>
 .settings-page {
   max-width: 720px;
+}
+
+.danger-zone {
+  border-color: rgba(220, 38, 38, 0.35) !important;
 }
 
 // Logo grisé tant que la plateforme n'est pas sélectionnée

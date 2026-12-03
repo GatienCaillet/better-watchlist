@@ -32,6 +32,13 @@
       </div>
     </header>
 
+    <!-- Retour après la suppression du compte -->
+    <div v-if="accountDeleted" class="alert alert-success d-flex align-items-center gap-2 small" role="status">
+      <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+      <span class="flex-grow-1">{{ $t('deleteAccount.done') }}</span>
+      <button type="button" class="btn-close" :aria-label="$t('review.close')" @click="accountDeleted = false"></button>
+    </div>
+
     <!-- Chargement : emplacements gris aux dimensions des affiches -->
     <ul v-if="pending" class="poster-grid" aria-busy="true">
       <li v-for="n in 12" :key="n">
@@ -64,6 +71,8 @@ const { t, locale, localeProperties } = useI18n()
 const { profile, platforms } = useCurrentUser()
 
 useHead({ title: () => t('nav.films') })
+
+const accountDeleted = ref(useRoute().query.accountDeleted === '1')
 
 // TMDB attend la langue au format 'fr-FR' / 'en-US'
 const lang = computed(() => localeProperties.value?.iso || 'en-US')
