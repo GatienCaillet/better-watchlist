@@ -35,6 +35,7 @@ npm install
 - Rendez-vous dans la section "SQL Editor" de votre tableau de bord Supabase.
 - Ouvrez le fichier schema.sql présent dans le projet. Il contient toute l'architecture de notre base de données (profils, posts, watchlists collaboratives, messagerie, etc.).
 - Copiez-collez tout le contenu de ce fichier dans l'éditeur SQL de Supabase et cliquez sur "Run" pour générer les tables.
+- Vous avez déjà une base de dev ? Ne relancez pas `schema.sql` (il supprime toutes les données) : exécutez seulement, dans l'ordre, les nouveaux fichiers de `supabase/migrations/`. `schema.sql` est toujours tenu à jour et suffit pour une nouvelle base.
 
 3. Gérer les variables d'environnement :
 - Créez un fichier .env à la racine du projet. 
