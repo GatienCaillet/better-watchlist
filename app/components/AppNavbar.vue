@@ -92,7 +92,8 @@
             @click="userOpen = !userOpen"
           >
             <span class="user-initial position-relative" aria-hidden="true">
-              {{ initial }}
+              <img v-if="profile?.avatar_url" :src="profile.avatar_url" alt="" class="user-avatar" />
+              <template v-else>{{ initial }}</template>
               <span v-if="pendingCount" class="pending-dot"></span>
             </span>
             <span v-if="pendingCount" class="visually-hidden">{{ $t('invitations.pendingCount', { count: pendingCount }) }}</span>
@@ -471,6 +472,13 @@ onBeforeUnmount(() => {
     height: 2.5rem;
     padding: 0 0.2rem;
   }
+}
+
+.user-avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
 }
 
 // Pastille : invitation à un événement en attente de réponse
