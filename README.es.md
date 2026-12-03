@@ -32,7 +32,7 @@ npm install
 - Para poder probar la aplicación en local, debes configurar tu propio proyecto Supabase.
 - Crea un nuevo proyecto en tu cuenta de Supabase.
 - Ve a la sección "SQL Editor" de tu panel de control de Supabase.
-- Abre el archivo `schema.sql` incluido en el proyecto. Contiene toda la arquitectura de nuestra base de datos (perfiles, posts, watchlists colaborativas, mensajería, etc.).
+- Abre el archivo `supabase/schema.sql` incluido en el proyecto. Contiene toda la arquitectura de nuestra base de datos (perfiles, posts, watchlists colaborativas, mensajería, etc.).
 - Copia y pega todo el contenido de este archivo en el editor SQL de Supabase y haz clic en "Run" para generar las tablas.
 - ¿Ya tienes una base de desarrollo? No vuelvas a ejecutar `schema.sql` (borra todos los datos): ejecuta solo, en orden, los nuevos archivos de `supabase/migrations/`. `schema.sql` siempre está al día y basta para una base nueva.
 

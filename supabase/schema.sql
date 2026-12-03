@@ -51,6 +51,8 @@ DROP FUNCTION IF EXISTS notify_on_watchlist_member() CASCADE;
 -- ==============================================================================
 
 -- Profils Utilisateurs (liés à l'authentification native Supabase, créés par trigger)
+-- Suppression de compte (server/api/account.delete.ts) : supprimer la ligne auth.users efface le profil,
+-- puis toutes les tables ci-dessous en cascade (ON DELETE CASCADE / SET NULL).
 CREATE TABLE profiles (
   id UUID REFERENCES auth.users(id) ON DELETE CASCADE PRIMARY KEY,
   username TEXT UNIQUE NOT NULL CHECK (username ~ '^[A-Za-z0-9_.]{3,30}$'),
