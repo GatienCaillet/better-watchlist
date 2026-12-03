@@ -171,6 +171,7 @@ const userMenu = ref<HTMLElement | null>(null)
 const links = computed(() => [
   { to: '/', label: 'nav.films' },
   ...(user.value ? [
+    { to: '/feed', label: 'nav.feed' },
     { to: '/watchlist', label: 'watchlist' },
     { to: '/contacts', label: 'nav.contacts' },
     { to: '/messages', label: 'nav.messages' }

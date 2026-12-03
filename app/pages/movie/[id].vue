@@ -44,9 +44,12 @@
             </NuxtLinkLocale>
             <p v-if="watchlistError" class="small text-danger mb-2" role="alert">{{ watchlistError }}</p>
             <SharedWatchlistMoviePicker v-if="userId" :key="movie.id" :movie-id="movie.id" />
-            <button type="button" class="btn btn-outline-secondary w-100">
+            <button v-if="userId" type="button" class="btn btn-outline-secondary w-100" @click="reviewOpen = true">
               <i class="bi bi-star" aria-hidden="true"></i> {{ $t('rate') }}
             </button>
+            <NuxtLinkLocale v-else to="/login" class="btn btn-outline-secondary w-100">
+              <i class="bi bi-star" aria-hidden="true"></i> {{ $t('rate') }}
+            </NuxtLinkLocale>
           </div>
 
           <!-- Plateformes VOD adaptées au pays -->
@@ -114,9 +117,37 @@
               {{ movie.overview || $t('noOverview') }}
             </p>
           </section>
+
+          <!-- Critiques et notes des membres -->
+          <section v-if="userId" class="reviews-section mt-4" aria-labelledby="reviews-title">
+            <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+              <h2 id="reviews-title" class="section-title mb-0">{{ $t('feed.movieReviews') }}</h2>
+              <span v-if="communityRating" class="d-inline-flex align-items-center gap-2 small text-muted">
+                <StarRating :model-value="communityRating.average" />
+                {{ $t('feed.communityRating', { rating: communityRating.average.toLocaleString(localeTag(locale), { maximumFractionDigits: 1 }), count: communityRating.count }) }}
+              </span>
+            </div>
+            <p v-if="published" class="alert alert-success py-2 small" role="status">
+              <i class="bi bi-check-circle-fill" aria-hidden="true"></i> {{ $t('review.published') }}
+            </p>
+            <p v-if="loadingReviews" class="text-muted small" role="status">{{ $t('feed.loadingReviews') }}</p>
+            <div v-else-if="!moviePosts.length" class="empty-state text-center p-4">
+              <p class="text-muted mb-2">{{ $t('feed.noReviews') }}</p>
+              <button type="button" class="btn btn-primary btn-sm" @click="reviewOpen = true">{{ $t('feed.firstReview') }}</button>
+            </div>
+            <PostCard v-for="post in moviePosts" v-else :key="post.id" :post="post" hide-movie @deleted="loadReviews" />
+          </section>
         </div>
       </div>
     </div>
+
+    <ReviewModal
+      v-if="reviewOpen"
+      :movie-id="movie.id"
+      :movie-name="movie.title"
+      @close="reviewOpen = false"
+      @published="onPublished"
+    />
   </div>
 
   <!-- Chargement pendant la requête API -->
@@ -189,9 +220,39 @@ const toggleWatchlist = async () => {
   inWatchlist.value = !inWatchlist.value
 }
 
+// Critiques des membres sur ce film + note moyenne de la communauté
+const { fetchMoviePosts } = usePosts()
+const moviePosts = ref<any[]>([])
+const loadingReviews = ref(false)
+const reviewOpen = ref(false)
+const published = ref(false)
+
+const loadReviews = async () => {
+  if (!userId.value) return
+  loadingReviews.value = true
+  moviePosts.value = await fetchMoviePosts(Number(route.params.id))
+  loadingReviews.value = false
+}
+
+// Moyenne des notes (les partages ne comptent pas, une critique sans note non plus)
+const communityRating = computed(() => {
+  const ratings = moviePosts.value
+    .filter(post => !post.shared_post_id && post.movie_log?.rating)
+    .map(post => post.movie_log.rating as number)
+  if (!ratings.length) return null
+  return { average: ratings.reduce((sum, value) => sum + value, 0) / ratings.length, count: ratings.length }
+})
+
+const onPublished = async () => {
+  reviewOpen.value = false
+  published.value = true
+  await loadReviews()
+  setTimeout(() => { published.value = false }, 4000)
+}
+
 onMounted(async () => {
   await fetchMovieData()
-  await checkWatchlist()
+  await Promise.all([checkWatchlist(), loadReviews()])
 })
 
 // Recharger les données si la langue change dynamiquement
