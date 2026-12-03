@@ -106,8 +106,8 @@ Chaque scénario est suivi de son modèle de tâches. Notation : une tâche comp
   6. **Après la séance :** Lucas coche le film comme « Vu ensemble » dans la liste.
 
 > Points à corriger repérés en rédigeant ce scénario :
-> - les notifications d'événement (`EVENT_INVITATION`, `EVENT_RESPONSE`) s'affichent avec le texte générique « a interagi avec toi. » et ne mènent nulle part au clic ;
-> - un clic sur une invitation à une liste collaborative mène à « Ma watchlist » (liste personnelle) au lieu de la liste partagée ;
+> - ~~les notifications d'événement s'affichaient avec un texte générique et ne menaient nulle part~~ : corrigé (« t'a invité à un événement. », clic → page de l'événement) ;
+> - ~~un clic sur une invitation à une liste collaborative menait à « Ma watchlist »~~ : corrigé, il ouvre la liste partagée ;
 > - ~~l'application imposait 3 invités minimum~~ : corrigé, un seul invité suffit désormais.
 
 **Modèles de tâches :** création de la liste et organisation de la séance (les notifications reçues suivent [notifications.svg](notifications.svg)).
