@@ -8,6 +8,10 @@
     </div>
 
     <form v-else class="card p-4" novalidate @submit.prevent="saveProfile">
+      <div class="mb-4">
+        <AvatarUpload v-model="form.avatar_url" :username="form.username" />
+      </div>
+
       <div class="mb-3">
         <label for="settings-username" class="form-label">{{ $t('auth.username') }}</label>
         <input
@@ -125,7 +129,7 @@ const regionName = (code: string) => {
   }
 }
 
-const form = ref<{ username: string; bio: string; watch_region: string } | null>(null)
+const form = ref<{ username: string; bio: string; avatar_url: string | null; watch_region: string } | null>(null)
 const saving = ref(false)
 const saved = ref(false)
 const errorMessage = ref('')
@@ -133,6 +137,7 @@ const errorMessage = ref('')
 const fromProfile = (value: any) => ({
   username: value.username,
   bio: value.bio || '',
+  avatar_url: value.avatar_url || null,
   watch_region: value.watch_region
 })
 
@@ -165,6 +170,7 @@ const saveProfile = async () => {
     .update({
       username: form.value.username,
       bio: form.value.bio.trim() || null,
+      avatar_url: form.value.avatar_url,
       watch_region: form.value.watch_region
     })
     .eq('id', userId.value)
